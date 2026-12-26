@@ -1,6 +1,6 @@
 {
   "name": "muse-bot-cli",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "A macOS CLI bridge for Muse messaging, events, and browser automation.",
   "type": "module",
   "bin": {
@@ -34,11 +34,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ahnafyy/muse-bot-cli.git"
+    "url": "git+https://github.com/albireo3754/muse-bot-cli.git"
   },
   "bugs": {
-    "url": "https://github.com/ahnafyy/muse-bot-cli/issues"
+    "url": "https://github.com/albireo3754/muse-bot-cli/issues"
   },
-  "homepage": "https://github.com/ahnafyy/muse-bot-cli#readme",
+  "homepage": "https://github.com/albireo3754/muse-bot-cli#readme",
   "license": "MIT"
 }

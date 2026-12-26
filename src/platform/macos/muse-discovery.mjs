@@ -91,12 +91,16 @@ export async function discoverMuse({
     };
   }
 
+  const optionalResource = (path) => readFile(path, 'utf8').catch(error => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
   const [metadata, running, manifest, hatchSource, protocolSource, nodeId, httpStorage, webkitStorage] = await Promise.all([
     metadataReader(paths),
     processChecker(paths.executable),
-    readFile(paths.browserManifest, 'utf8').then(JSON.parse),
+    optionalResource(paths.browserManifest).then(JSON.parse),
     readFile(paths.hatchBundle, 'utf8'),
-    readFile(paths.browserProtocol, 'utf8'),
+    optionalResource(paths.browserProtocol),
     pathStatus(paths.nodeId),
     pathStatus(paths.httpStorage),
     pathStatus(paths.webkitStorage),
@@ -104,17 +108,18 @@ export async function discoverMuse({
 
   const [hatchHash, protocolHash] = await Promise.all([
     fileHasher(paths.hatchBundle),
-    fileHasher(paths.browserProtocol),
+    protocolSource === null ? null : fileHasher(paths.browserProtocol),
   ]);
   const gatewayRoutes = extractGatewayRoutes(hatchSource);
-  const browserCommands = extractBrowserCommands(protocolSource);
+  const browserAvailable = Boolean(manifest && protocolSource !== null);
+  const browserCommands = browserAvailable ? extractBrowserCommands(protocolSource) : [];
 
   const sessionPresent = httpStorage.present && webkitStorage.present;
   const fingerprint = [
     `${metadata.bundleId}@${metadata.version}+${metadata.build}`,
-    `browser-${manifest.version}`,
+    `browser-${manifest?.version ?? 'unavailable'}`,
     hatchHash.slice(0, 16),
-    protocolHash.slice(0, 16),
+    protocolHash?.slice(0, 16) ?? 'unavailable',
   ].join('/');
 
   return {
@@ -131,11 +136,11 @@ export async function discoverMuse({
       },
     },
     browser: {
-      available: true,
-      extensionVersion: manifest.version,
-      commandSchema: paths.browserProtocol,
+      available: browserAvailable,
+      extensionVersion: manifest?.version ?? null,
+      commandSchema: browserAvailable ? paths.browserProtocol : null,
       commands: browserCommands,
-      dispatch: 'unverified',
+      dispatch: browserAvailable ? 'unverified' : 'unavailable',
     },
     gateway: {
       catalogAvailable: gatewayRoutes.length > 0,

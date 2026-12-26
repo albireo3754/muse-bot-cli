@@ -12,6 +12,16 @@ printf '%s' 'Research this independently and report back' \
 > [!IMPORTANT]
 > **Independent and unofficial.** This project is not affiliated with, endorsed by, sponsored by, or maintained by Meta Platforms, Inc. or the Muse team. “Meta,” “Muse,” and related names and marks belong to their respective owners and are used here only to describe compatibility. This project does not use Meta or Muse logos and does not bypass login, signing, attestation, or platform security.
 
+> [!NOTE]
+> **This is a maintained fork** of [ahnafyy/muse-bot-cli](https://github.com/ahnafyy/muse-bot-cli) (MIT, last upstream release 0.1.1). It tracks current Muse builds and the Korean UI. Changes since 0.1.1:
+>
+> - **Focus-free sending.** Messages are written to the composer through the accessibility value and sent with the Send button, so Muse no longer has to be the frontmost app and `mbot` never activates the window.
+> - **Muse 20.1 chat layout.** Responses are read when reply controls live outside the response row; table cells are no longer read twice; the `중지`/`Stop` control marks a running response.
+> - **Korean UI labels** for the composer, side chats, user marker and timestamps.
+> - **Safer waiting.** A response counts as complete once its text has been stable for 4 seconds; multi-line messages are confirmed by whitespace-insensitive comparison; helper calls time out after 60 seconds.
+>
+> Verified against Muse 20.1 (Korean) on macOS. Install from this repository: `git clone`, then `npm run build:native` and link `src/bin/mbot.mjs` onto your `PATH`.
+
 This project is experimental. Muse's private interfaces and accessibility tree may change between app builds.
 
 ## Requirements
@@ -173,4 +183,4 @@ You are responsible for reviewing prompts and actions, protecting your account a
 
 ## Trademark or Takedown Concerns
 
-If you represent Meta, the Muse team, or another rights holder and believe this project creates a trademark, copyright, security, or other concern, please [open an issue](https://github.com/ahnafyy/muse-bot-cli/issues/new) or contact [@ahnafyy](https://github.com/ahnafyy) through GitHub.
+If you represent Meta, the Muse team, or another rights holder and believe this project creates a trademark, copyright, security, or other concern, please [open an issue](https://github.com/albireo3754/muse-bot-cli/issues/new) on this fork, or on the [upstream project](https://github.com/ahnafyy/muse-bot-cli/issues/new).

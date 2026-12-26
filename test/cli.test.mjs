@@ -29,7 +29,7 @@ const dependencies = { discover: async () => discovery };
 test('help presents mbot as the public executable', async () => {
   const result = await runCli(['help'], dependencies);
 
-  assert.match(result.output, /^mbot 0\.1\.0/);
+  assert.match(result.output, /^mbot \d+\.\d+\.\d+/);
   assert.match(result.output, /Usage: mbot <command>/);
 });
 

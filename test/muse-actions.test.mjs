@@ -37,6 +37,7 @@ test('waitForMuseResponse ignores assistant progress while Muse is running', asy
     helper: async () => ({ ok: true, snapshot: snapshots[Math.min(index++, snapshots.length - 1)] }),
     timeoutMs: 100,
     intervalMs: 1,
+    stableMs: 0,
   });
 
   assert.equal(result.completed, true);

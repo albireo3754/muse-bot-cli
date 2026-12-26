@@ -19,7 +19,7 @@ import {
 } from '../platform/macos/muse-actions.mjs';
 import { groupRoutes } from '../protocol/catalog.mjs';
 
-export const VERSION = '0.1.0';
+export const VERSION = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8')).version;
 
 const HELP = `mbot ${VERSION}
 
@@ -79,7 +79,7 @@ function doctorText(report) {
     `Bundle: ${report.metadata.bundleId}`,
     `App: ${report.running ? 'running' : 'not running'}`,
     `Session: ${report.session.status}`,
-    `Browser node: ${report.browser.extensionVersion} (${report.browser.dispatch} dispatch)`,
+    report.browser.available ? `Browser node: ${report.browser.extensionVersion} (${report.browser.dispatch} dispatch)` : 'Browser node: unavailable',
     `Compatibility: ${report.compatibility.status}`,
     `Fingerprint: ${report.compatibility.fingerprint}`,
   ].join('\n');

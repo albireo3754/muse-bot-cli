@@ -116,6 +116,9 @@ func findComposer(_ element: AXUIElement, depth: Int = 0) -> AXUIElement? {
     guard depth <= 30 else { return nil }
     let role = stringAttribute(element, kAXRoleAttribute as CFString)
     let title = stringAttribute(element, kAXTitleAttribute as CFString) ?? ""
+    if role == (kAXTextAreaRole as String), ["메시지 보내기", "Send a message", "Send message", "Message"].contains(title) {
+        return element
+    }
     if role == (kAXButtonRole as String), title.contains("Message"), title.contains("Send") {
         return element
     }
@@ -546,7 +549,7 @@ case "set-value":
     if valueError != .success {
         exit(5)
     }
-case "submit":
+case "submit", "check-composer":
     guard trusted else {
         encode(HelperOutput(
             ok: false,
@@ -573,8 +576,8 @@ case "submit":
         ))
         exit(4)
     }
-    let input = FileHandle.standardInput.readDataToEndOfFile()
-    guard let message = String(data: input, encoding: .utf8), !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+    let input = command == "submit" ? FileHandle.standardInput.readDataToEndOfFile() : Data()
+    guard let message = String(data: input, encoding: .utf8), command == "check-composer" || !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
         encode(HelperOutput(
             ok: false,
             command: command,
@@ -601,22 +604,35 @@ case "submit":
         ))
         exit(5)
     }
-    let editorPoint = frame(composer).map { bounds in
-        CGPoint(x: bounds.midX, y: bounds.midY)
+    func composerResult(_ code: String? = nil, _ reason: String = "") -> Never {
+        encode(HelperOutput(ok: code == nil, command: command, trusted: true, app: appInfo,
+            snapshot: nil, nodeCount: nil, truncated: nil, error: code.map { HelperError(code: $0, message: reason) }))
+        exit(code == nil ? 0 : 5)
     }
-    let clearedValue = AXUIElementSetAttributeValue(composer, kAXValueAttribute as CFString, "" as CFString) == .success
-    let focused = clearedValue && editorPoint.map { click($0, application: runningApp) } == true
-    if focused {
-        Thread.sleep(forTimeInterval: 0.1)
+    func checkDraft() {
+        guard stringAttribute(composer, kAXValueAttribute as CFString) == "" else {
+            composerResult("composer_not_empty", "Existing draft or unreadable composer. Nothing sent.")
+        }
     }
-    let cleared = focused &&
-        postKey(0, flags: .maskCommand, to: runningApp.processIdentifier) &&
-        postKey(51, to: runningApp.processIdentifier)
-    let typed = cleared && postText(message, to: runningApp.processIdentifier)
-    if typed {
-        Thread.sleep(forTimeInterval: 0.1)
+    checkDraft()
+    if command == "check-composer" { composerResult() }
+    guard clickCenter(composer, application: runningApp) else {
+        composerResult("focus_failed", "Cannot focus Muse composer.")
     }
-    let submitted = typed && postKey(36, to: runningApp.processIdentifier)
+    Thread.sleep(forTimeInterval: 0.15)
+    func focusedComposer() -> Bool {
+        runningApp.isActive && boolAttribute(composer, kAXFocusedAttribute as CFString) == true
+    }
+    checkDraft()
+    guard focusedComposer() && postText(message, to: runningApp.processIdentifier) else {
+        composerResult("input_failed", "Could not type in the focused Muse composer.")
+    }
+    for _ in 0..<15 {
+        Thread.sleep(forTimeInterval: 0.05)
+        if stringAttribute(composer, kAXValueAttribute as CFString) == message { break }
+    }
+    let submitted = focusedComposer() && stringAttribute(composer, kAXValueAttribute as CFString) == message &&
+        postKey(36, to: runningApp.processIdentifier)
     if submitted {
         Thread.sleep(forTimeInterval: 0.3)
     }

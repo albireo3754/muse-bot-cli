@@ -7,7 +7,7 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 
 function execFile(file, args, { input, maxBuffer } = {}) {
   return new Promise((resolvePromise, reject) => {
-    const child = execFileCallback(file, args, { maxBuffer }, (error, stdout, stderr) => {
+    const child = execFileCallback(file, args, { maxBuffer, timeout: 60_000, killSignal: 'SIGKILL' }, (error, stdout, stderr) => {
       if (error) {
         error.stdout = stdout;
         error.stderr = stderr;
