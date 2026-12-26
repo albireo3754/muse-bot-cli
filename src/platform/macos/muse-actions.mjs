@@ -67,6 +67,11 @@ async function submitWithoutFocus(text, helper) {
   if (error) throw error;
   const composer = findNode(data.snapshot, isComposer);
   if (!composer) {
+    const dialog = findNode(data.snapshot, (node) => node.subrole === 'AXApplicationDialog');
+    if (dialog) {
+      const name = dialog.title || dialog.description || 'dialog';
+      throw Object.assign(new Error(`A Muse dialog is open (${name}). Close it first. Nothing sent.`), { code: 'muse_dialog_open' });
+    }
     throw Object.assign(new Error('Muse composer was not found in the window.'), { code: 'composer_not_found' });
   }
   if ((composer.value ?? '') !== '') {

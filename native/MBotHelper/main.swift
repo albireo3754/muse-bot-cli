@@ -116,7 +116,8 @@ func findComposer(_ element: AXUIElement, depth: Int = 0) -> AXUIElement? {
     guard depth <= 30 else { return nil }
     let role = stringAttribute(element, kAXRoleAttribute as CFString)
     let title = stringAttribute(element, kAXTitleAttribute as CFString) ?? ""
-    if role == (kAXTextAreaRole as String), ["메시지 보내기", "Send a message", "Send message", "Message"].contains(title) {
+    if role == (kAXTextAreaRole as String),
+       ["메시지 보내기", "Send a message", "Send message", "Message"].contains(title) || title.hasPrefix("Message in ") || title.hasSuffix("메시지 보내기") {
         return element
     }
     if role == (kAXButtonRole as String), title.contains("Message"), title.contains("Send") {

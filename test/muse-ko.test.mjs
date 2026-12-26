@@ -43,6 +43,8 @@ test('Korean Muse 17.1 and 20.1: create side chat, focus-free send, wait, draft 
   snapshot=group(node('AXGroup','채팅 메시지',[]),node('AXTextArea','메시지 보내기',[],'쓰던 초안'));
   await assert.rejects(sendCurrentMuseMessage('연결 확인',{helper}),{code:'composer_not_empty'});
   await assert.rejects(sendCurrentMuseMessage('  ',{helper}),{code:'missing_input'});
+  snapshot=group(node('AXGroup','채팅 메시지',[]),{role:'AXGroup',subrole:'AXApplicationDialog',title:'설정',children:[]});
+  await assert.rejects(sendCurrentMuseMessage('연결 확인',{helper}),{code:'muse_dialog_open'});
   assert.equal(presses,1);assert.equal(submit,1);
   
 });
