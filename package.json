@@ -1,7 +1,7 @@
 {
-  "name": "muse-bot-cli",
+  "name": "@albireo3754/mbot",
   "version": "0.2.0",
-  "description": "A macOS CLI bridge for Muse messaging, events, and browser automation.",
+  "description": "macOS CLI that drives the Muse desktop app through Accessibility: send without focus, wait for replies, delegate to side chats.",
   "type": "module",
   "bin": {
     "mbot": "src/bin/mbot.mjs"
@@ -10,6 +10,7 @@
     "src",
     "native",
     "scripts/build-native.mjs",
+    "scripts/postinstall.mjs",
     "docs",
     "README.md",
     "LICENSE"
@@ -22,7 +23,7 @@
   ],
   "scripts": {
     "build:native": "node scripts/build-native.mjs",
-    "postinstall": "node scripts/build-native.mjs",
+    "postinstall": "node scripts/postinstall.mjs",
     "test": "node --test",
     "check": "node scripts/check.mjs"
   },
@@ -40,5 +41,8 @@
     "url": "https://github.com/albireo3754/muse-bot-cli/issues"
   },
   "homepage": "https://github.com/albireo3754/muse-bot-cli#readme",
-  "license": "MIT"
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
 }

@@ -20,7 +20,7 @@ printf '%s' 'Research this independently and report back' \
 > - **Korean UI labels** for the composer, side chats, user marker and timestamps.
 > - **Safer waiting.** A response counts as complete once its text has been stable for 4 seconds; multi-line messages are confirmed by whitespace-insensitive comparison; helper calls time out after 60 seconds.
 >
-> Verified against Muse 20.1 (Korean) on macOS. Install from this repository: `git clone`, then `npm run build:native` and link `src/bin/mbot.mjs` onto your `PATH`.
+> Verified against Muse 20.1 (Korean) on macOS. Published on npm as [`@albireo3754/mbot`](https://www.npmjs.com/package/@albireo3754/mbot); the command is still `mbot`. Installing builds a small Swift helper, which needs the Xcode Command Line Tools.
 
 This project is experimental. Muse's private interfaces and accessibility tree may change between app builds.
 
@@ -38,7 +38,7 @@ This project is experimental. Muse's private interfaces and accessibility tree m
 Install the package globally:
 
 ```sh
-npm install --global muse-bot-cli
+npm install --global @albireo3754/mbot
 ```
 
 Commands use the `mbot <group> <action>` form:
